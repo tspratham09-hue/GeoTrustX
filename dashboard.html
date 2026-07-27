@@ -692,7 +692,6 @@
             routeMapInstance.eachLayer(layer => { if (layer instanceof L.Polyline || layer instanceof L.Marker) { routeMapInstance.removeLayer(layer); } });
 
             const greenMarker = L.divIcon({ className: 'custom-div-icon', html: "<div style='background-color:#22c55e;width:12px;height:12px;border-radius:50%;border:2px solid #ffffff;'></div>", iconSize: [12, 12] });
-            // ENHANCED: Applied hazard-pulse class
             const redMarker = L.divIcon({ className: 'custom-div-icon hazard-pulse', html: "<div style='background-color:#ef4444;width:14px;height:14px;border-radius:50%;border:2px solid #ffffff;'></div>", iconSize: [14, 14] });
 
             let safeCoords, riskCoords, startPoint, endPoint, hazardPoint;
@@ -753,8 +752,32 @@
         function updateSource(src, key, val) { state.sources[src][key] = parseFloat(val); renderIngestionControls(); sendWSUpdate(); }
         function updatePhysics(key, val) { state.physics[key] = parseFloat(val); document.getElementById('val-' + key).innerText = val + (key === 'rain' ? ' mm' : key === 'river' ? ' cm' : '°'); sendWSUpdate(); }
         function initCharts() { const ctx1 = document.getElementById('overviewGauge').getContext('2d'); overviewChart = new Chart(ctx1, { type: 'doughnut', data: { datasets: [{ data: [86, 14], backgroundColor: ['#22c55e', '#1f2937'], borderWidth: 0 }] }, options: { cutout: '80%', responsive: true, maintainAspectRatio: false } }); const ctx2 = document.getElementById('decisionChart').getContext('2d'); decisionChart = new Chart(ctx2, { type: 'doughnut', data: { datasets: [{ data: [25, 25, 25, 25], backgroundColor: ['#3b82f6', '#22c55e', '#eab308', '#a855f7'], borderWidth: 0 }] }, options: { cutout: '75%', responsive: true, maintainAspectRatio: false } }); }
+        
         function askCopilot(type) { const c = state.calculated; let q = "", a = ""; if (type === 'why_low') { q = "Why is confidence low?"; a = `Confidence is driven by variance: mean P(event) = ${c.meanP.toFixed(2)} with standard deviation σ = ${c.stdDev.toFixed(3)}.`; } else if (type === 'disagree') { q = "Which source disagrees most?"; a = `Maximum pairwise divergence across sensors is currently ${c.largestConflict}%.`; } else if (type === 'current_score') { q = "What's the current trust score?"; a = `Composite Trust Score is ${c.trustScore}/100.`; } appendCopilotMessage(q, a); }
-        function handleCopilotCustom() { const input = document.getElementById('copilot-input'); const txt = input.value.trim(); if (!txt) return; appendCopilotMessage(txt, `Session state summary: Trust Score = ${state.calculated.trustScore}/100 across 4 spatial sensors.`); input.value = ""; }
+        
+        // NEW: Dynamic AI Copilot Handler
+        function handleCopilotCustom() {
+            const input = document.getElementById('copilot-input');
+            const txt = input.value.trim().toLowerCase();
+            if (!txt) return;
+
+            const c = state.calculated;
+            let botReply = "";
+
+            if (txt.includes("score") || txt.includes("trust")) {
+                botReply = `The overall Trust Score is ${c.trustScore}/100. Reliability: ${c.reliability}, Consistency: ${c.consistency}, Confidence: ${c.confidence}, Physics: ${c.physicsScore}.`;
+            } else if (txt.includes("route") || txt.includes("hazard") || txt.includes("path")) {
+                botReply = `GeoTrustX is routing via inland low-risk corridors. The highest hazard conflict score is ${c.largestConflict}%.`;
+            } else if (txt.includes("physics") || txt.includes("rain") || txt.includes("slope")) {
+                botReply = `Current hydrology parameters: ${state.physics.rain}mm rain, ${state.physics.river}cm river rise, ${state.physics.slope}° slope. Status: ${document.getElementById('phys-status').innerText}.`;
+            } else {
+                botReply = `[State Analysis]: Trust Score is ${c.trustScore}/100 with standard deviation σ = ${c.stdDev.toFixed(3)}. All active sensors (${Object.keys(state.sources).join(', ')}) are being continuously audited.`;
+            }
+
+            appendCopilotMessage(input.value, botReply);
+            input.value = "";
+        }
+
         function appendCopilotMessage(userText, botReply) { const box = document.getElementById('copilot-chat-box'); box.innerHTML += `<div class="flex flex-col items-end"><div class="bg-green-500/10 border border-green-500/30 text-green-400 p-2.5 rounded-lg max-w-md font-mono">${userText}</div></div><div class="flex flex-col items-start"><div class="bg-gray-950 border border-gray-800 text-gray-200 p-3 rounded-lg max-w-lg font-mono leading-relaxed">${botReply}</div></div>`; box.scrollTop = box.scrollHeight; }
         
         window.onload = function() { initCharts(); renderIngestionControls(); initWebSocket(); lucide.createIcons(); };
