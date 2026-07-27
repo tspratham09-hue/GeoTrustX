@@ -6,180 +6,395 @@
     <title>GeoTrustX — Trust & Verification Layer for Geospatial AI</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Deck.gl & MapLibre GL (Open Source, Free Tile Renderer) -->
+    <!-- Deck.gl & MapLibre GL -->
     <script src="https://unpkg.com/deck.gl@latest/dist.min.js"></script>
     <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
     <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet" />
-    <!-- Leaflet JS & CSS for Module 08 Route Map -->
+    <!-- Leaflet JS & CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace !important; }
         .custom-scrollbar::-webkit-scrollbar { width: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #030712; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 3px; }
-        .deck-tooltip { font-family: monospace; font-size: 11px; background: rgba(3, 7, 18, 0.9) !important; border: 1px solid #374151; color: #fff; padding: 8px 12px; border-radius: 8px; z-index: 999; }
-        .leaflet-popup-content-wrapper { background: #030712; color: #f3f4f6; border: 1px solid #374151; font-family: monospace; font-size: 11px; border-radius: 8px; }
+        .glass-panel { background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .deck-tooltip { font-family: 'JetBrains Mono', monospace; font-size: 11px; background: rgba(3, 7, 18, 0.95) !important; border: 1px solid #374151; color: #fff; padding: 8px 12px; border-radius: 8px; z-index: 999; }
+        .leaflet-popup-content-wrapper { background: #030712; color: #f3f4f6; border: 1px solid #374151; font-family: 'JetBrains Mono', monospace; font-size: 11px; border-radius: 8px; }
         .leaflet-popup-tip { background: #030712; }
     </style>
 </head>
-<body class="bg-gray-950 text-gray-200 font-sans h-screen flex overflow-hidden">
+<body class="bg-gray-950 text-gray-200 font-sans h-screen flex overflow-hidden selection:bg-green-500 selection:text-black">
 
     <!-- LEFT SIDEBAR -->
-    <div class="w-72 bg-gray-900 border-r border-gray-800 p-5 flex flex-col justify-between flex-shrink-0">
+    <div class="w-72 bg-gray-900/90 border-r border-gray-800/80 p-5 flex flex-col justify-between flex-shrink-0 backdrop-blur-md">
         <div>
             <!-- LOGO HEADER -->
             <div class="mb-6">
-                <div class="flex items-center gap-2">
-                    <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
-                    <h1 class="text-xl font-bold text-white tracking-wide font-mono">GeoTrustX</h1>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse shadow-[0_0_10px_#22c55e]"></div>
+                    <h1 class="text-xl font-bold text-white tracking-wider font-mono">GeoTrust<span class="text-green-400">X</span></h1>
                 </div>
-                <p class="text-[10px] text-gray-500 font-mono mt-1 tracking-widest uppercase">TRUST & VERIFICATION LAYER FOR GEOSPATIAL AI</p>
+                <p class="text-[10px] text-gray-400 font-mono mt-1 tracking-widest uppercase flex items-center gap-1">
+                    <i data-lucide="shield" class="w-3 h-3 text-green-400"></i> Trust & Verification Layer
+                </p>
             </div>
             
-            <!-- NAVIGATION (MODULES 01 - 09) -->
+            <!-- NAVIGATION -->
             <nav class="space-y-1 text-xs font-mono">
-                <button onclick="showTab('overview')" id="nav-overview" class="w-full text-left px-3 py-2 rounded bg-gray-800 text-green-400 font-semibold transition">01 Overview</button>
-                <button onclick="showTab('ingestion')" id="nav-ingestion" class="w-full text-left px-3 py-2 rounded text-gray-400 hover:text-white hover:bg-gray-800 transition">02 Source Ingestion</button>
-                <button onclick="showTab('consistency')" id="nav-consistency" class="w-full text-left px-3 py-2 rounded text-gray-400 hover:text-white hover:bg-gray-800 transition">03 Consistency Engine</button>
-                <button onclick="showTab('confidence')" id="nav-confidence" class="w-full text-left px-3 py-2 rounded text-gray-400 hover:text-white hover:bg-gray-800 transition">04 Confidence Engine</button>
-                <button onclick="showTab('physics')" id="nav-physics" class="w-full text-left px-3 py-2 rounded text-gray-400 hover:text-white hover:bg-gray-800 transition">05 Physics Validation</button>
-                <button onclick="showTab('decision')" id="nav-decision" class="w-full text-left px-3 py-2 rounded text-gray-400 hover:text-white hover:bg-gray-800 transition">06 Trust & Decision</button>
-                <button onclick="showTab('map')" id="nav-map" class="w-full text-left px-3 py-2 rounded text-gray-400 hover:text-white hover:bg-gray-800 transition">07 3D Trust Map</button>
-                <button onclick="showTab('search')" id="nav-search" class="w-full text-left px-3 py-2 rounded text-gray-400 hover:text-white hover:bg-gray-800 transition">08 Search & Directions</button>
-                <button onclick="showTab('copilot')" id="nav-copilot" class="w-full text-left px-3 py-2 rounded text-gray-400 hover:text-white hover:bg-gray-800 transition">09 AI Copilot</button>
+                <button onclick="showTab('overview')" id="nav-overview" class="w-full text-left px-3 py-2.5 rounded-lg bg-gray-800 text-green-400 font-semibold transition flex items-center gap-2.5">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span>01 Overview</span>
+                </button>
+                <button onclick="showTab('ingestion')" id="nav-ingestion" class="w-full text-left px-3 py-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800/60 transition flex items-center gap-2.5">
+                    <i data-lucide="radio" class="w-4 h-4"></i> <span>02 Source Ingestion</span>
+                </button>
+                <button onclick="showTab('consistency')" id="nav-consistency" class="w-full text-left px-3 py-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800/60 transition flex items-center gap-2.5">
+                    <i data-lucide="git-compare" class="w-4 h-4"></i> <span>03 Consistency Engine</span>
+                </button>
+                <button onclick="showTab('confidence')" id="nav-confidence" class="w-full text-left px-3 py-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800/60 transition flex items-center gap-2.5">
+                    <i data-lucide="gauge" class="w-4 h-4"></i> <span>04 Confidence Engine</span>
+                </button>
+                <button onclick="showTab('physics')" id="nav-physics" class="w-full text-left px-3 py-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800/60 transition flex items-center gap-2.5">
+                    <i data-lucide="activity" class="w-4 h-4"></i> <span>05 Physics Validation</span>
+                </button>
+                <button onclick="showTab('decision')" id="nav-decision" class="w-full text-left px-3 py-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800/60 transition flex items-center gap-2.5">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i> <span>06 Trust & Decision</span>
+                </button>
+                <button onclick="showTab('map')" id="nav-map" class="w-full text-left px-3 py-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800/60 transition flex items-center gap-2.5">
+                    <i data-lucide="box" class="w-4 h-4"></i> <span>07 3D Trust Map</span>
+                </button>
+                <button onclick="showTab('search')" id="nav-search" class="w-full text-left px-3 py-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800/60 transition flex items-center gap-2.5">
+                    <i data-lucide="navigation" class="w-4 h-4"></i> <span>08 Search & Directions</span>
+                </button>
+                <button onclick="showTab('copilot')" id="nav-copilot" class="w-full text-left px-3 py-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800/60 transition flex items-center gap-2.5">
+                    <i data-lucide="bot" class="w-4 h-4"></i> <span>09 AI Copilot</span>
+                </button>
             </nav>
         </div>
 
-        <div class="text-[10px] text-gray-600 font-mono leading-tight border-t border-gray-800 pt-4">
-            GEOTRUSTX v2.0 (ENTERPRISE)<br>
-            ENGINE MODE: REAL-TIME STREAMING<br>
-            <span id="backend-status" class="text-yellow-500 font-bold">BACKEND: LOCAL MATH ENGINE</span>
+        <div class="text-[10px] text-gray-500 font-mono leading-relaxed border-t border-gray-800/80 pt-4 space-y-1">
+            <div class="flex items-center justify-between">
+                <span>GEOTRUSTX v2.0</span>
+                <span class="text-gray-400">ENTERPRISE</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <i data-lucide="cpu" class="w-3 h-3 text-gray-400"></i>
+                <span id="backend-status" class="text-yellow-500 font-bold">LOCAL MATH ENGINE</span>
+            </div>
         </div>
     </div>
 
-    <!-- MAIN DASHBOARD CONTENT AREA -->
-    <main class="flex-1 p-8 overflow-y-auto custom-scrollbar space-y-6">
+    <!-- MAIN DASHBOARD CONTENT -->
+    <main class="flex-1 p-8 overflow-y-auto custom-scrollbar space-y-6 bg-gradient-to-br from-gray-950 via-gray-900/50 to-gray-950">
         
         <!-- MODULE 01: OVERVIEW -->
         <section id="tab-overview" class="space-y-6">
             <div>
-                <h2 class="text-2xl font-bold text-white tracking-tight">Current systems ask what happened.</h2>
-                <p class="text-xl text-gray-400 font-bold">GeoTrustX asks — can you trust it?</p>
+                <h2 class="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+                    Current systems ask what happened.
+                </h2>
+                <p class="text-xl text-green-400 font-semibold tracking-tight mt-0.5">GeoTrustX asks — can you trust it?</p>
                 <p class="text-xs text-gray-400 mt-2 max-w-4xl leading-relaxed">
                     A verification layer that sits on top of your prediction model: it scores the reliability of every source, checks whether sources agree, calibrates confidence, validates outputs against physical constraints, and provides one audited Trust Score with a recommendation.
                 </p>
             </div>
 
             <!-- ANNOUNCEMENT BANNER -->
-            <div class="bg-gray-900/80 border border-green-500/30 p-4 rounded-xl text-xs text-gray-300 space-y-1">
-                <span class="text-green-400 font-bold font-mono">⚡ Multi-Layer Python Verification Engine:</span>
-                <span>Active WebSocket streaming connects real-time Monte Carlo ensemble variance, pairwise conflict matrices, and hydrological physics validation.</span>
+            <div class="glass-panel p-4 rounded-xl text-xs text-gray-300 flex items-center gap-3 border-l-4 border-l-green-400">
+                <i data-lucide="zap" class="w-5 h-5 text-green-400 flex-shrink-0"></i>
+                <div>
+                    <span class="text-green-400 font-bold font-mono">Multi-Layer Python Verification Engine Active:</span>
+                    <span class="text-gray-400"> Real-time Monte Carlo ensemble variance, pairwise conflict matrices, and hydrological physics validation enabled.</span>
+                </div>
             </div>
 
             <!-- THREE CORE PRINCIPLE CARDS -->
             <div class="grid grid-cols-3 gap-6">
-                <div class="bg-gray-900 border border-gray-800 p-5 rounded-xl space-y-2">
-                    <h3 class="text-white font-bold text-sm font-mono">Reliability</h3>
+                <div class="glass-panel p-5 rounded-xl space-y-2 hover:border-gray-700 transition">
+                    <div class="flex items-center gap-2 text-white font-bold text-sm font-mono">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-400"></i> Reliability
+                    </div>
                     <p class="text-xs text-gray-400 leading-normal">Scores each data source on quality, signal-to-noise ratio, and exponential temporal decay.</p>
                 </div>
-                <div class="bg-gray-900 border border-gray-800 p-5 rounded-xl space-y-2">
-                    <h3 class="text-white font-bold text-sm font-mono">Consistency</h3>
+                <div class="glass-panel p-5 rounded-xl space-y-2 hover:border-gray-700 transition">
+                    <div class="flex items-center gap-2 text-white font-bold text-sm font-mono">
+                        <i data-lucide="layers" class="w-4 h-4 text-green-400"></i> Consistency
+                    </div>
                     <p class="text-xs text-gray-400 leading-normal">Cross-checks every source against every other source using upper-triangle disagreement matrices.</p>
                 </div>
-                <div class="bg-gray-900 border border-gray-800 p-5 rounded-xl space-y-2">
-                    <h3 class="text-white font-bold text-sm font-mono">Confidence</h3>
+                <div class="glass-panel p-5 rounded-xl space-y-2 hover:border-gray-700 transition">
+                    <div class="flex items-center gap-2 text-white font-bold text-sm font-mono">
+                        <i data-lucide="target" class="w-4 h-4 text-purple-400"></i> Confidence
+                    </div>
                     <p class="text-xs text-gray-400 leading-normal">Turns ensemble standard deviation spread (&sigma;) into calibrated confidence score bounds.</p>
                 </div>
             </div>
 
             <!-- LIVE COMPOSITE OVERVIEW SCORE -->
-            <div class="bg-gray-900 border border-gray-800 p-6 rounded-xl flex items-center justify-between">
+            <div class="glass-panel p-6 rounded-xl flex items-center justify-between">
                 <div class="space-y-4">
-                    <h3 class="text-gray-400 font-mono text-xs tracking-widest uppercase">LIVE COMPOSITE — CURRENT SESSION</h3>
-                    <div class="space-y-2 text-sm font-mono">
-                        <div class="flex items-center gap-4"><span class="w-24 text-gray-400">Reliability</span><span id="ov-rel" class="text-white font-bold">80</span></div>
-                        <div class="flex items-center gap-4"><span class="w-24 text-gray-400">Consistency</span><span id="ov-con" class="text-white font-bold">87</span></div>
-                        <div class="flex items-center gap-4"><span class="w-24 text-gray-400">Confidence</span><span id="ov-conf" class="text-white font-bold">82</span></div>
-                        <div class="flex items-center gap-4"><span class="w-24 text-gray-400">Physics</span><span id="ov-phys" class="text-white font-bold">100</span></div>
+                    <div class="flex items-center gap-2 text-gray-400 font-mono text-xs tracking-widest uppercase">
+                        <i data-lucide="line-chart" class="w-4 h-4 text-green-400"></i> Live Composite Telemetry
+                    </div>
+                    <div class="space-y-2.5 text-sm font-mono">
+                        <div class="flex items-center gap-4"><span class="w-28 text-gray-400 flex items-center gap-1.5"><i data-lucide="disc" class="w-3 h-3 text-blue-400"></i> Reliability</span><span id="ov-rel" class="text-white font-bold">80</span></div>
+                        <div class="flex items-center gap-4"><span class="w-28 text-gray-400 flex items-center gap-1.5"><i data-lucide="disc" class="w-3 h-3 text-green-400"></i> Consistency</span><span id="ov-con" class="text-white font-bold">87</span></div>
+                        <div class="flex items-center gap-4"><span class="w-28 text-gray-400 flex items-center gap-1.5"><i data-lucide="disc" class="w-3 h-3 text-yellow-400"></i> Confidence</span><span id="ov-conf" class="text-white font-bold">82</span></div>
+                        <div class="flex items-center gap-4"><span class="w-28 text-gray-400 flex items-center gap-1.5"><i data-lucide="disc" class="w-3 h-3 text-purple-400"></i> Physics</span><span id="ov-phys" class="text-white font-bold">100</span></div>
                     </div>
                 </div>
-                <div class="w-40 h-40 relative flex items-center justify-center">
+                <div class="w-44 h-44 relative flex items-center justify-center">
                     <canvas id="overviewGauge"></canvas>
-                    <span id="ov-trust-score" class="absolute text-3xl font-bold text-white font-mono">86</span>
+                    <div class="absolute text-center">
+                        <span id="ov-trust-score" class="text-3xl font-bold text-white font-mono block">86</span>
+                        <span class="text-[9px] text-gray-400 font-mono uppercase tracking-widest">TRUST SCORE</span>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- MODULE 02 TO 07 CONTENT CONTINUES EXACTLY AS BEFORE -->
-        <!-- (I have kept these collapsed in this view so you only change what matters, but copy everything!) -->
-        <section id="tab-ingestion" class="hidden space-y-6"><div><span class="text-xs text-gray-500 font-mono uppercase tracking-widest">MODULE 02</span><h2 class="text-xl font-bold text-white font-mono">SOURCE INGESTION & RELIABILITY</h2><p class="text-xs text-gray-400 mt-1">See what you actually know about each source right now. Reliability is computed as a weighted score across quality, noise interference, and age hours.</p></div><div id="sources-container" class="bg-gray-900 border border-gray-800 p-6 rounded-xl space-y-6"></div><div class="bg-gray-900 border border-gray-800 p-6 rounded-xl space-y-4"><h3 class="text-sm font-bold text-white font-mono">Per-source event probability</h3><p class="text-xs text-gray-400">Independent event probability assigned by each satellite or ground source.</p><div id="prob-sliders-container" class="space-y-4 font-mono text-xs"></div></div></section>
-        
-        <section id="tab-consistency" class="hidden space-y-6"><div><span class="text-xs text-gray-500 font-mono uppercase tracking-widest">MODULE 03</span><h2 class="text-xl font-bold text-white font-mono">CONSISTENCY ENGINE</h2><p class="text-xs text-gray-400 mt-1">Pairwise cross-comparison matrix. Highlights the maximum sensor disagreement points.</p></div><div class="grid grid-cols-3 gap-6"><div class="bg-gray-900 border border-gray-800 p-5 rounded-xl text-center space-y-1"><h4 class="text-gray-500 text-xs font-mono">CONSISTENCY SCORE</h4><p id="c-score" class="text-4xl font-bold text-white font-mono">87</p></div><div class="bg-gray-900 border border-gray-800 p-5 rounded-xl text-center space-y-1"><h4 class="text-gray-500 text-xs font-mono">LARGEST PAIRWISE CONFLICT</h4><p id="c-conflict" class="text-4xl font-bold text-white font-mono">25</p></div><div class="bg-gray-900 border border-gray-800 p-5 rounded-xl text-center space-y-1"><h4 class="text-gray-500 text-xs font-mono">ACTIVE SENSORS</h4><p class="text-4xl font-bold text-white font-mono">4</p></div></div><div class="bg-gray-900 border border-gray-800 p-6 rounded-xl space-y-4"><h3 class="text-sm font-bold text-white font-mono">Pairwise Conflict Matrix (%)</h3><div class="overflow-x-auto"><table class="w-full text-center text-xs font-mono border-collapse"><thead><tr class="text-gray-500 border-b border-gray-800"><th class="p-3 text-left"></th><th class="p-3">OPTICAL</th><th class="p-3">SAR</th><th class="p-3">WEATHER</th><th class="p-3">GROUND</th></tr></thead><tbody id="conflict-matrix-body"></tbody></table></div></div></section>
-        
-        <section id="tab-confidence" class="hidden space-y-6"><div><span class="text-xs text-gray-500 font-mono uppercase tracking-widest">MODULE 04</span><h2 class="text-xl font-bold text-white font-mono">CONFIDENCE ENGINE</h2><p class="text-xs text-gray-400 mt-1">Deep-ensemble statistical distribution: Ensemble Mean and Standard Deviation Spread (&sigma;).</p></div><div class="grid grid-cols-2 gap-6"><div class="bg-gray-900 border border-gray-800 p-6 rounded-xl space-y-4"><h3 class="text-xs font-bold text-gray-400 font-mono uppercase tracking-wider">Ensemble Statistics</h3><div class="space-y-3 font-mono"><div><span class="text-xs text-gray-500">ENSEMBLE MEAN P(EVENT)</span><p id="conf-mean" class="text-2xl font-bold text-white">0.69</p></div><div><span class="text-xs text-gray-500">STD DEVIATION (&Sigma;)</span><p id="conf-std" class="text-2xl font-bold text-white">0.090</p></div><div class="pt-2 border-t border-gray-800"><span class="text-xs text-gray-500">CALIBRATED CONFIDENCE</span><p id="conf-calibrated" class="text-3xl font-bold text-green-400">82</p></div></div></div><div class="bg-gray-900 border border-gray-800 p-6 rounded-xl space-y-3"><h3 class="text-xs font-bold text-gray-400 font-mono uppercase tracking-wider">Formulation Engine</h3><div class="bg-gray-950 border border-gray-800 p-3 rounded font-mono text-xs text-gray-300"><code>Confidence = clamp(1 - 2&sigma;, 0, 1) &times; 100</code></div><p class="text-xs text-gray-400 leading-relaxed">Tight sensor distribution (low &sigma;) generates high confidence. High variance collapses confidence automatically.</p></div></div></section>
-        
-        <section id="tab-physics" class="hidden space-y-6"><div><span class="text-xs text-gray-500 font-mono uppercase tracking-widest">MODULE 05</span><h2 class="text-xl font-bold text-white font-mono">PHYSICS & HYDROLOGY VALIDATION</h2><p class="text-xs text-gray-400 mt-1">Evaluates predictions against topography and hydrological conservation bounds.</p></div><div class="grid grid-cols-2 gap-6"><div class="bg-gray-900 border border-gray-800 p-6 rounded-xl space-y-4 font-mono text-xs"><h3 class="text-sm font-bold text-white">Hydrology & Slope Inputs</h3><div class="space-y-1"><div class="flex justify-between text-gray-400"><span>Precipitation (24h)</span><span id="val-rain" class="text-white">120 mm</span></div><input type="range" min="0" max="300" value="120" class="w-full accent-green-400" oninput="updatePhysics('rain', this.value)"></div><div class="space-y-1"><div class="flex justify-between text-gray-400"><span>River Stage Rise</span><span id="val-river" class="text-white">45 cm</span></div><input type="range" min="0" max="200" value="45" class="w-full accent-green-400" oninput="updatePhysics('river', this.value)"></div><div class="space-y-1"><div class="flex justify-between text-gray-400"><span>Terrain Slope Elevation</span><span id="val-slope" class="text-white">4&deg;</span></div><input type="range" min="0" max="45" value="4" class="w-full accent-green-400" oninput="updatePhysics('slope', this.value)"></div></div><div class="bg-gray-900 border border-gray-800 p-6 rounded-xl space-y-4"><h3 class="text-xs font-bold text-gray-400 font-mono uppercase">Validation Result</h3><div class="space-y-3"><div><span class="text-xs text-gray-500 font-mono">PLAUSIBILITY STATUS</span><p id="phys-status" class="text-2xl font-bold text-green-400 font-mono">PHYSICALLY CONSISTENT</p></div><div><span class="text-xs text-gray-500 font-mono">TRUST PENALTY MULTIPLIER</span><p id="phys-mult" class="text-3xl font-bold text-white font-mono">1.00x</p></div><p id="phys-explanation" class="text-xs text-gray-400">No physical constraints violated.</p></div></div></div></section>
-        
-        <section id="tab-decision" class="hidden space-y-6"><div><span class="text-xs text-gray-500 font-mono uppercase tracking-widest">MODULE 06</span><h2 class="text-xl font-bold text-white font-mono">TRUST SCORE & DECISION</h2><p class="text-xs text-gray-400 mt-1">Unified Trust composite with action recommendations and risk analysis.</p></div><div class="grid grid-cols-2 gap-6"><div class="bg-gray-900 border border-gray-800 p-6 rounded-xl space-y-4"><h3 class="text-xs font-bold text-gray-400 font-mono uppercase">Score Weights Breakdown</h3><div class="flex items-center gap-6"><div class="w-32 h-32 relative flex items-center justify-center"><canvas id="decisionChart"></canvas><span id="dec-score-num" class="absolute text-2xl font-bold text-white font-mono">86</span></div><div class="space-y-1 font-mono text-xs"><div class="flex items-center gap-2"><span class="w-3 h-3 bg-blue-500 rounded-sm"></span><span>Reliability (25%)</span></div><div class="flex items-center gap-2"><span class="w-3 h-3 bg-green-500 rounded-sm"></span><span>Consistency (25%)</span></div><div class="flex items-center gap-2"><span class="w-3 h-3 bg-yellow-500 rounded-sm"></span><span>Confidence (25%)</span></div><div class="flex items-center gap-2"><span class="w-3 h-3 bg-purple-500 rounded-sm"></span><span>Physics (25%)</span></div></div></div></div><div class="bg-gray-900 border border-gray-800 p-6 rounded-xl space-y-4"><h3 class="text-xs font-bold text-gray-400 font-mono uppercase">Audit Recommendation</h3><div class="bg-gray-950 border border-green-500/30 p-4 rounded-xl space-y-2"><div id="dec-rec-title" class="text-green-400 font-bold font-mono text-base">Trust score: 86/100</div><p id="dec-rec-desc" class="text-xs text-gray-300">All verification bounds clear minimum operational thresholds.</p></div></div></div></section>
-        
-        <section id="tab-map" class="hidden space-y-6"><div><span class="text-xs text-gray-500 font-mono uppercase tracking-widest">MODULE 07</span><h2 class="text-xl font-bold text-white font-mono">3D TRUST MAP (DECK.GL GPU RENDERER)</h2><p class="text-xs text-gray-400 mt-1">Interactive 3D spatial extrusion columns over dark basemap tiles. Right-click + drag to rotate and pitch.</p></div><div id="deck-canvas" class="w-full h-[520px] rounded-xl border border-gray-800 overflow-hidden relative"></div></section>
+        <!-- MODULE 02: INGESTION -->
+        <section id="tab-ingestion" class="hidden space-y-6">
+            <div>
+                <span class="text-xs text-gray-500 font-mono uppercase tracking-widest flex items-center gap-1">
+                    <i data-lucide="radio" class="w-3 h-3"></i> MODULE 02
+                </span>
+                <h2 class="text-xl font-bold text-white font-mono">SOURCE INGESTION & RELIABILITY</h2>
+                <p class="text-xs text-gray-400 mt-1">See what you actually know about each source right now. Reliability is computed as a weighted score across quality, noise interference, and age hours.</p>
+            </div>
+            <div id="sources-container" class="glass-panel p-6 rounded-xl space-y-6"></div>
+            <div class="glass-panel p-6 rounded-xl space-y-4">
+                <h3 class="text-sm font-bold text-white font-mono flex items-center gap-2">
+                    <i data-lucide="sliders" class="w-4 h-4 text-green-400"></i> Per-Source Event Probability Simulation
+                </h3>
+                <div id="prob-sliders-container" class="space-y-4 font-mono text-xs"></div>
+            </div>
+        </section>
 
-        <!-- MODULE 08: SEARCH & DIRECTIONS (UPDATED WITH SCENARIO SELECTOR) -->
+        <!-- MODULE 03: CONSISTENCY -->
+        <section id="tab-consistency" class="hidden space-y-6">
+            <div>
+                <span class="text-xs text-gray-500 font-mono uppercase tracking-widest flex items-center gap-1">
+                    <i data-lucide="git-compare" class="w-3 h-3"></i> MODULE 03
+                </span>
+                <h2 class="text-xl font-bold text-white font-mono">CONSISTENCY ENGINE</h2>
+                <p class="text-xs text-gray-400 mt-1">Pairwise cross-comparison matrix. Highlights maximum sensor disagreement points.</p>
+            </div>
+            <div class="grid grid-cols-3 gap-6">
+                <div class="glass-panel p-5 rounded-xl text-center space-y-1">
+                    <h4 class="text-gray-400 text-xs font-mono">CONSISTENCY SCORE</h4>
+                    <p id="c-score" class="text-4xl font-bold text-green-400 font-mono">87</p>
+                </div>
+                <div class="glass-panel p-5 rounded-xl text-center space-y-1">
+                    <h4 class="text-gray-400 text-xs font-mono">LARGEST PAIRWISE CONFLICT</h4>
+                    <p id="c-conflict" class="text-4xl font-bold text-red-400 font-mono">25%</p>
+                </div>
+                <div class="glass-panel p-5 rounded-xl text-center space-y-1">
+                    <h4 class="text-gray-400 text-xs font-mono">ACTIVE SENSORS</h4>
+                    <p class="text-4xl font-bold text-white font-mono">4</p>
+                </div>
+            </div>
+            <div class="glass-panel p-6 rounded-xl space-y-4">
+                <h3 class="text-sm font-bold text-white font-mono flex items-center gap-2">
+                    <i data-lucide="grid" class="w-4 h-4 text-green-400"></i> Pairwise Conflict Matrix (%)
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-center text-xs font-mono border-collapse">
+                        <thead>
+                            <tr class="text-gray-400 border-b border-gray-800">
+                                <th class="p-3 text-left"></th>
+                                <th class="p-3"><i data-lucide="eye" class="w-3 h-3 inline mr-1"></i> OPTICAL</th>
+                                <th class="p-3"><i data-lucide="satellite" class="w-3 h-3 inline mr-1"></i> SAR</th>
+                                <th class="p-3"><i data-lucide="cloud-rain" class="w-3 h-3 inline mr-1"></i> WEATHER</th>
+                                <th class="p-3"><i data-lucide="map-pin" class="w-3 h-3 inline mr-1"></i> GROUND</th>
+                            </tr>
+                        </thead>
+                        <tbody id="conflict-matrix-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 04: CONFIDENCE -->
+        <section id="tab-confidence" class="hidden space-y-6">
+            <div>
+                <span class="text-xs text-gray-500 font-mono uppercase tracking-widest flex items-center gap-1">
+                    <i data-lucide="gauge" class="w-3 h-3"></i> MODULE 04
+                </span>
+                <h2 class="text-xl font-bold text-white font-mono">CONFIDENCE ENGINE</h2>
+                <p class="text-xs text-gray-400 mt-1">Deep-ensemble statistical distribution: Ensemble Mean and Standard Deviation Spread (&sigma;).</p>
+            </div>
+            <div class="grid grid-cols-2 gap-6">
+                <div class="glass-panel p-6 rounded-xl space-y-4">
+                    <h3 class="text-xs font-bold text-gray-400 font-mono uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="bar-chart-2" class="w-4 h-4 text-green-400"></i> Ensemble Statistics
+                    </h3>
+                    <div class="space-y-3 font-mono">
+                        <div><span class="text-xs text-gray-500">ENSEMBLE MEAN P(EVENT)</span><p id="conf-mean" class="text-2xl font-bold text-white">0.69</p></div>
+                        <div><span class="text-xs text-gray-500">STD DEVIATION (&Sigma;)</span><p id="conf-std" class="text-2xl font-bold text-white">0.090</p></div>
+                        <div class="pt-2 border-t border-gray-800"><span class="text-xs text-gray-500">CALIBRATED CONFIDENCE</span><p id="conf-calibrated" class="text-3xl font-bold text-green-400">82</p></div>
+                    </div>
+                </div>
+                <div class="glass-panel p-6 rounded-xl space-y-3">
+                    <h3 class="text-xs font-bold text-gray-400 font-mono uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="code" class="w-4 h-4 text-green-400"></i> Mathematical Formulation
+                    </h3>
+                    <div class="bg-gray-950/80 border border-gray-800 p-3.5 rounded-lg font-mono text-xs text-gray-300">
+                        <code>Confidence = clamp(1 - 2&sigma;, 0, 1) &times; 100</code>
+                    </div>
+                    <p class="text-xs text-gray-400 leading-relaxed">Tight sensor distribution (low &sigma;) generates high confidence. High variance collapses confidence automatically.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 05: PHYSICS -->
+        <section id="tab-physics" class="hidden space-y-6">
+            <div>
+                <span class="text-xs text-gray-500 font-mono uppercase tracking-widest flex items-center gap-1">
+                    <i data-lucide="activity" class="w-3 h-3"></i> MODULE 05
+                </span>
+                <h2 class="text-xl font-bold text-white font-mono">PHYSICS & HYDROLOGY VALIDATION</h2>
+                <p class="text-xs text-gray-400 mt-1">Evaluates predictions against topography and hydrological conservation bounds.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-6">
+                <div class="glass-panel p-6 rounded-xl space-y-4 font-mono text-xs">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-4 h-4 text-green-400"></i> Hydrology & Slope Inputs
+                    </h3>
+                    <div class="space-y-1"><div class="flex justify-between text-gray-400"><span>Precipitation (24h)</span><span id="val-rain" class="text-white">120 mm</span></div><input type="range" min="0" max="300" value="120" class="w-full accent-green-400" oninput="updatePhysics('rain', this.value)"></div>
+                    <div class="space-y-1"><div class="flex justify-between text-gray-400"><span>River Stage Rise</span><span id="val-river" class="text-white">45 cm</span></div><input type="range" min="0" max="200" value="45" class="w-full accent-green-400" oninput="updatePhysics('river', this.value)"></div>
+                    <div class="space-y-1"><div class="flex justify-between text-gray-400"><span>Terrain Slope Elevation</span><span id="val-slope" class="text-white">4&deg;</span></div><input type="range" min="0" max="45" value="4" class="w-full accent-green-400" oninput="updatePhysics('slope', this.value)"></div>
+                </div>
+                <div class="glass-panel p-6 rounded-xl space-y-4">
+                    <h3 class="text-xs font-bold text-gray-400 font-mono uppercase flex items-center gap-2">
+                        <i data-lucide="check-square" class="w-4 h-4 text-green-400"></i> Validation Result
+                    </h3>
+                    <div class="space-y-3">
+                        <div><span class="text-xs text-gray-500 font-mono">PLAUSIBILITY STATUS</span><p id="phys-status" class="text-2xl font-bold text-green-400 font-mono">PHYSICALLY CONSISTENT</p></div>
+                        <div><span class="text-xs text-gray-500 font-mono">TRUST PENALTY MULTIPLIER</span><p id="phys-mult" class="text-3xl font-bold text-white font-mono">1.00x</p></div>
+                        <p id="phys-explanation" class="text-xs text-gray-400">No physical constraints violated.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 06: TRUST DECISION -->
+        <section id="tab-decision" class="hidden space-y-6">
+            <div>
+                <span class="text-xs text-gray-500 font-mono uppercase tracking-widest flex items-center gap-1">
+                    <i data-lucide="shield-check" class="w-3 h-3"></i> MODULE 06
+                </span>
+                <h2 class="text-xl font-bold text-white font-mono">TRUST SCORE & DECISION</h2>
+                <p class="text-xs text-gray-400 mt-1">Unified Trust composite with action recommendations and risk analysis.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-6">
+                <div class="glass-panel p-6 rounded-xl space-y-4">
+                    <h3 class="text-xs font-bold text-gray-400 font-mono uppercase">Score Weights Breakdown</h3>
+                    <div class="flex items-center gap-6">
+                        <div class="w-32 h-32 relative flex items-center justify-center">
+                            <canvas id="decisionChart"></canvas>
+                            <span id="dec-score-num" class="absolute text-2xl font-bold text-white font-mono">86</span>
+                        </div>
+                        <div class="space-y-1.5 font-mono text-xs">
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 bg-blue-500 rounded-sm"></span><span>Reliability (25%)</span></div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 bg-green-500 rounded-sm"></span><span>Consistency (25%)</span></div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 bg-yellow-500 rounded-sm"></span><span>Confidence (25%)</span></div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 bg-purple-500 rounded-sm"></span><span>Physics (25%)</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-panel p-6 rounded-xl space-y-4">
+                    <h3 class="text-xs font-bold text-gray-400 font-mono uppercase">Audit Recommendation</h3>
+                    <div class="bg-gray-950/80 border border-green-500/30 p-4 rounded-xl space-y-2">
+                        <div id="dec-rec-title" class="text-green-400 font-bold font-mono text-base flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i> Trust score: 86/100
+                        </div>
+                        <p id="dec-rec-desc" class="text-xs text-gray-300 leading-relaxed">All verification bounds clear minimum operational thresholds.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 07: 3D MAP -->
+        <section id="tab-map" class="hidden space-y-6">
+            <div>
+                <span class="text-xs text-gray-500 font-mono uppercase tracking-widest flex items-center gap-1">
+                    <i data-lucide="box" class="w-3 h-3"></i> MODULE 07
+                </span>
+                <h2 class="text-xl font-bold text-white font-mono">3D TRUST MAP (DECK.GL GPU RENDERER)</h2>
+                <p class="text-xs text-gray-400 mt-1">Interactive 3D spatial extrusion columns over dark basemap tiles. Right-click + drag to rotate and pitch.</p>
+            </div>
+            <div id="deck-canvas" class="w-full h-[520px] rounded-xl border border-gray-800 overflow-hidden relative shadow-2xl"></div>
+        </section>
+
+        <!-- MODULE 08: SEARCH & ROUTING -->
         <section id="tab-search" class="hidden space-y-6">
             <div>
-                <span class="text-xs text-gray-500 font-mono uppercase tracking-widest">MODULE 08</span>
+                <span class="text-xs text-gray-500 font-mono uppercase tracking-widest flex items-center gap-1">
+                    <i data-lucide="navigation" class="w-3 h-3"></i> MODULE 08
+                </span>
                 <h2 class="text-xl font-bold text-white font-mono">DYNAMIC SCENARIO ROUTING</h2>
                 <p class="text-xs text-gray-400 mt-1">Select a disaster scenario to see how GeoTrustX evaluates terrain hazards and reroutes safely.</p>
             </div>
 
             <div class="grid grid-cols-3 gap-6">
-                <!-- SCENARIO SELECTOR FORM -->
-                <div class="bg-gray-900 border border-gray-800 p-5 rounded-xl space-y-4 font-mono text-xs">
+                <!-- SCENARIO SELECTOR -->
+                <div class="glass-panel p-5 rounded-xl space-y-4 font-mono text-xs">
                     <div class="space-y-2">
-                        <label class="text-gray-400 font-bold uppercase tracking-widest">Select Demo Scenario</label>
-                        <select id="scenario-selector" class="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white focus:outline-none focus:border-green-500 transition" onchange="calculateRoute()">
+                        <label class="text-gray-400 font-bold uppercase tracking-widest flex items-center gap-1.5">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-green-400"></i> Select Scenario
+                        </label>
+                        <select id="scenario-selector" class="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white focus:outline-none focus:border-green-500 transition cursor-pointer" onchange="calculateRoute()">
                             <option value="landslide">Scenario A: Landslide Risk (Mangaluru &rarr; Bengaluru)</option>
                             <option value="flood">Scenario B: Urban Flooding (Mysuru &rarr; Chennai)</option>
                             <option value="cyclone">Scenario C: Coastal Cyclone (Kochi &rarr; Trivandrum)</option>
                         </select>
                     </div>
 
-                    <!-- TRUST EVALUATION METRIC -->
-                    <div class="bg-gray-950 border border-green-500/30 p-3 rounded-lg space-y-1 mt-4">
+                    <div class="bg-gray-950/80 border border-green-500/30 p-3.5 rounded-lg space-y-1 mt-4">
                         <div class="text-[11px] text-green-400 font-bold flex items-center gap-2">
                             <span class="animate-pulse w-2 h-2 bg-green-500 rounded-full"></span> GeoTrustX Evaluator Active
                         </div>
-                        <p id="scenario-desc" class="text-[10px] text-gray-400 leading-tight pt-1">Optimized for safety score (88/100) using Sentinel SAR landslide risk & weather telemetry.</p>
+                        <p id="scenario-desc" class="text-[11px] text-gray-400 leading-relaxed pt-1">Optimized for safety score using Sentinel SAR landslide risk & weather telemetry.</p>
                     </div>
                 </div>
 
-                <!-- ROUTE STATS -->
-                <div class="col-span-2 bg-gray-900 border border-gray-800 p-5 rounded-xl space-y-4 font-mono">
-                    <h3 class="text-xs text-gray-400 font-bold uppercase tracking-wider">Live Route Telemetry</h3>
+                <!-- ROUTE TELEMETRY -->
+                <div class="col-span-2 glass-panel p-5 rounded-xl space-y-4 font-mono">
+                    <h3 class="text-xs text-gray-400 font-bold uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="activity" class="w-4 h-4 text-green-400"></i> Live Route Telemetry
+                    </h3>
                     <div class="grid grid-cols-3 gap-4 text-center">
-                        <div class="bg-gray-950 p-3 rounded border border-gray-800">
-                            <span class="text-gray-500 text-[10px]">DISTANCE</span>
-                            <p id="route-dist" class="text-xl font-bold text-white">362.7 km</p>
+                        <div class="bg-gray-950/80 p-3 rounded-lg border border-gray-800">
+                            <span class="text-gray-500 text-[10px] flex items-center justify-center gap-1"><i data-lucide="ruler" class="w-3 h-3"></i> DISTANCE</span>
+                            <p id="route-dist" class="text-xl font-bold text-white mt-1">362.7 km</p>
                         </div>
-                        <div class="bg-gray-950 p-3 rounded border border-gray-800">
-                            <span class="text-gray-500 text-[10px]">EST. DURATION</span>
-                            <p id="route-dur" class="text-xl font-bold text-white">4.8 hrs</p>
+                        <div class="bg-gray-950/80 p-3 rounded-lg border border-gray-800">
+                            <span class="text-gray-500 text-[10px] flex items-center justify-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> DURATION</span>
+                            <p id="route-dur" class="text-xl font-bold text-white mt-1">4.8 hrs</p>
                         </div>
-                        <div class="bg-gray-950 p-3 rounded border border-gray-800">
-                            <span class="text-gray-500 text-[10px]">TRUST SCORE</span>
-                            <p id="route-trust" class="text-xl font-bold text-green-400">88 / 100</p>
+                        <div class="bg-gray-950/80 p-3 rounded-lg border border-gray-800">
+                            <span class="text-gray-500 text-[10px] flex items-center justify-center gap-1"><i data-lucide="shield" class="w-3 h-3"></i> TRUST SCORE</span>
+                            <p id="route-trust" class="text-xl font-bold text-green-400 mt-1">88 / 100</p>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3 text-[11px] font-mono pt-2">
-                        <div class="bg-gray-950/60 p-2.5 border border-green-500/20 rounded flex items-center justify-between">
-                            <span class="text-gray-400">🟢 Recommended Route (GeoTrustX)</span>
+                    <div class="grid grid-cols-2 gap-3 text-[11px] font-mono pt-1">
+                        <div class="bg-gray-950/60 p-2.5 border border-green-500/20 rounded-lg flex items-center justify-between">
+                            <span class="text-gray-300 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-green-400"></i> Recommended Route</span>
                             <span id="safe-desc" class="text-green-400 font-bold">Safest Path</span>
                         </div>
-                        <div class="bg-gray-950/60 p-2.5 border border-red-500/20 rounded flex items-center justify-between">
-                            <span class="text-gray-400">🔴 Fast Shortest Route (Legacy)</span>
+                        <div class="bg-gray-950/60 p-2.5 border border-red-500/20 rounded-lg flex items-center justify-between">
+                            <span class="text-gray-300 flex items-center gap-1.5"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-red-400"></i> Fast Shortest Route</span>
                             <span id="risk-desc" class="text-red-400 font-bold">High Risk</span>
                         </div>
                     </div>
@@ -187,23 +402,28 @@
             </div>
 
             <!-- INTERACTIVE ROUTE MAP -->
-            <div class="bg-gray-900 border border-gray-800 p-4 rounded-xl space-y-3">
+            <div class="glass-panel p-4 rounded-xl space-y-3">
                 <div class="flex items-center justify-between">
-                    <h3 class="text-xs font-bold text-gray-300 font-mono uppercase tracking-wider">Interactive GeoTrustX Route Map</h3>
-                    <span class="text-[10px] text-green-400 font-mono">🟢 GeoTrustX Verified Path | 🔴 Avoided Risk Zone</span>
+                    <h3 class="text-xs font-bold text-gray-300 font-mono uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="map" class="w-4 h-4 text-green-400"></i> GeoTrustX Interactive Route Map
+                    </h3>
+                    <span class="text-[11px] text-green-400 font-mono flex items-center gap-2">
+                        <span class="w-2 h-2 bg-green-400 rounded-full"></span> GeoTrustX Path
+                        <span class="w-2 h-2 bg-red-500 rounded-full ml-2"></span> Avoided Risk Zone
+                    </span>
                 </div>
-                <div id="route-map" class="w-full h-[400px] rounded-lg border border-gray-800 overflow-hidden relative"></div>
+                <div id="route-map" class="w-full h-[400px] rounded-lg border border-gray-800 overflow-hidden relative shadow-inner"></div>
             </div>
 
-            <!-- COMPARISON TABLE: EXISTING VS GEOTRUSTX -->
-            <div class="bg-gray-900 border border-gray-800 p-6 rounded-xl space-y-4">
+            <!-- COMPARISON TABLE -->
+            <div class="glass-panel p-6 rounded-xl space-y-4">
                 <h3 class="text-sm font-bold text-white font-mono flex items-center gap-2">
-                    <span>⚡ Paradigm Shift: Standard Routing vs GeoTrustX Trust Routing</span>
+                    <i data-lucide="zap" class="w-4 h-4 text-green-400"></i> Dynamic Comparison: Standard Routing vs GeoTrustX
                 </h3>
                 <div class="overflow-x-auto">
                     <table class="w-full text-xs font-mono text-left border-collapse">
                         <thead>
-                            <tr class="text-gray-400 border-b border-gray-800 bg-gray-950">
+                            <tr class="text-gray-400 border-b border-gray-800 bg-gray-950/80">
                                 <th class="p-3 border-r border-gray-800 w-1/2">Existing Navigation Solutions</th>
                                 <th class="p-3 text-green-400 w-1/2">GeoTrustX Verification Engine</th>
                             </tr>
@@ -214,20 +434,12 @@
                                 <td class="p-3 text-green-300 font-semibold bg-green-500/5">Focus on safest and most trustworthy route</td>
                             </tr>
                             <tr>
-                                <td class="p-3 border-r border-gray-800 text-gray-400">Limited use of data sources</td>
+                                <td class="p-3 border-r border-gray-800 text-gray-400">Limited single-source telemetry</td>
                                 <td class="p-3 text-green-300 font-semibold bg-green-500/5">Integrates multiple geospatial and space-based datasets</td>
                             </tr>
                             <tr>
-                                <td class="p-3 border-r border-gray-800 text-gray-400">Provides predictions only</td>
+                                <td class="p-3 border-r border-gray-800 text-gray-400">Provides raw predictions only</td>
                                 <td class="p-3 text-green-300 font-semibold bg-green-500/5">Validates, explains, and scores every prediction</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 border-r border-gray-800 text-gray-400">No transparency in AI decisions</td>
-                                <td class="p-3 text-green-300 font-semibold bg-green-500/5">Explainable AI with evidence and confidence analysis</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 border-r border-gray-800 text-gray-400">Static route recommendation</td>
-                                <td class="p-3 text-green-300 font-semibold bg-green-500/5">Dynamic route recommendations based on live conditions and trust evaluation</td>
                             </tr>
                         </tbody>
                     </table>
@@ -235,35 +447,45 @@
             </div>
         </section>
 
-        <!-- MODULE 09: AI COPILOT -->
+        <!-- MODULE 09: COPILOT -->
         <section id="tab-copilot" class="hidden space-y-6">
             <div>
-                <span class="text-xs text-gray-500 font-mono uppercase tracking-widest">MODULE 09</span>
+                <span class="text-xs text-gray-500 font-mono uppercase tracking-widest flex items-center gap-1">
+                    <i data-lucide="bot" class="w-3 h-3"></i> MODULE 09
+                </span>
                 <h2 class="text-xl font-bold text-white font-mono">GEOSPATIAL AI COPILOT</h2>
                 <p class="text-xs text-gray-400 mt-1">Queries current session telemetry and matrix calculations.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <button onclick="askCopilot('why_low')" class="px-3 py-1.5 bg-gray-900 border border-gray-800 text-xs font-mono text-green-400 rounded-lg">Why is confidence low?</button>
-                <button onclick="askCopilot('disagree')" class="px-3 py-1.5 bg-gray-900 border border-gray-800 text-xs font-mono text-green-400 rounded-lg">Which source disagrees most?</button>
-                <button onclick="askCopilot('current_score')" class="px-3 py-1.5 bg-gray-900 border border-gray-800 text-xs font-mono text-green-400 rounded-lg">What's the current trust score?</button>
+                <button onclick="askCopilot('why_low')" class="px-3.5 py-2 bg-gray-900 border border-gray-800 hover:border-green-500/50 text-xs font-mono text-green-400 rounded-lg transition flex items-center gap-1.5">
+                    <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> Why is confidence low?
+                </button>
+                <button onclick="askCopilot('disagree')" class="px-3.5 py-2 bg-gray-900 border border-gray-800 hover:border-green-500/50 text-xs font-mono text-green-400 rounded-lg transition flex items-center gap-1.5">
+                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Which source disagrees most?
+                </button>
+                <button onclick="askCopilot('current_score')" class="px-3.5 py-2 bg-gray-900 border border-gray-800 hover:border-green-500/50 text-xs font-mono text-green-400 rounded-lg transition flex items-center gap-1.5">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> What's the current trust score?
+                </button>
             </div>
-            <div class="max-w-3xl bg-gray-900 border border-gray-800 rounded-xl p-5 space-y-4 font-mono text-xs">
+            <div class="max-w-3xl glass-panel rounded-xl p-5 space-y-4 font-mono text-xs">
                 <div id="copilot-chat-box" class="space-y-4 max-h-[350px] overflow-y-auto custom-scrollbar">
-                    <div class="bg-gray-950 p-3 rounded-lg border border-gray-800 text-gray-400">
-                        GEOTRUSTX AGENT: Connected to state engine. Ask questions regarding sensor conflicts or physics penalties.
+                    <div class="bg-gray-950/80 p-3.5 rounded-lg border border-gray-800 text-gray-400 flex items-start gap-2.5">
+                        <i data-lucide="bot" class="w-4 h-4 text-green-400 flex-shrink-0 mt-0.5"></i>
+                        <span>GEOTRUSTX AGENT: Connected to state engine. Ask questions regarding sensor conflicts or physics penalties.</span>
                     </div>
                 </div>
                 <div class="flex gap-2 pt-3 border-t border-gray-800">
-                    <input id="copilot-input" type="text" placeholder="Ask AI Copilot..." class="flex-1 bg-gray-950 border border-gray-800 rounded-lg px-4 py-2 text-white" onkeypress="if(event.key==='Enter') handleCopilotCustom()">
-                    <button onclick="handleCopilotCustom()" class="px-4 py-2 bg-green-500 text-black font-bold rounded-lg">SEND</button>
+                    <input id="copilot-input" type="text" placeholder="Ask AI Copilot..." class="flex-1 bg-gray-950 border border-gray-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-green-500" onkeypress="if(event.key==='Enter') handleCopilotCustom()">
+                    <button onclick="handleCopilotCustom()" class="px-4 py-2 bg-green-500 hover:bg-green-400 text-black font-bold rounded-lg transition flex items-center gap-1">
+                        <span>SEND</span> <i data-lucide="send" class="w-3 h-3"></i>
+                    </button>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- JAVASCRIPT LOGIC & MAP ENGINES -->
+    <!-- JAVASCRIPT LOGIC -->
     <script>
-        // GLOBAL STATE ENGINE
         const state = {
             sources: {
                 OPTICAL: { quality: 78, noise_level: 26, freshness_hours: 6, pEvent: 0.72 },
@@ -272,37 +494,23 @@
                 GROUND: { quality: 68, noise_level: 33, freshness_hours: 8, pEvent: 0.55 }
             },
             physics: { rain: 120, river: 45, slope: 4 },
-            calculated: {
-                reliability: 80,
-                consistency: 87,
-                confidence: 82,
-                physicsScore: 100,
-                trustScore: 86,
-                largestConflict: 25,
-                meanP: 0.69,
-                stdDev: 0.090
-            }
+            calculated: { reliability: 80, consistency: 87, confidence: 82, physicsScore: 100, trustScore: 86, largestConflict: 25, meanP: 0.69, stdDev: 0.090 }
         };
 
-        let ws;
-        let deckInited = false;
-        let routeMapInstance = null;
-        let overviewChart, decisionChart;
+        let ws, deckInited = false, routeMapInstance = null, overviewChart, decisionChart;
 
-        // AUTO-DETECTING WEBSOCKET CONNECTOR
         function initWebSocket() {
             try {
                 const host = window.location.host ? window.location.host : '127.0.0.1:8000';
                 const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
                 ws = new WebSocket(`${protocol}//${host}/ws/stream`);
-
-                ws.onopen = () => { document.getElementById('backend-status').innerText = 'BACKEND: CONNECTED (FASTAPI WS)'; document.getElementById('backend-status').className = 'text-green-500 font-bold'; sendWSUpdate(); };
+                ws.onopen = () => { document.getElementById('backend-status').innerText = 'CONNECTED (FASTAPI WS)'; document.getElementById('backend-status').className = 'text-green-400 font-bold'; sendWSUpdate(); };
                 ws.onmessage = (event) => { applyServerResponse(JSON.parse(event.data)); };
                 ws.onerror = () => { fallbackLocal(); };
             } catch (e) { fallbackLocal(); }
         }
 
-        function fallbackLocal() { document.getElementById('backend-status').innerText = 'BACKEND: LOCAL MATH ENGINE'; document.getElementById('backend-status').className = 'text-yellow-500 font-bold'; recalculateLocalEngine(); }
+        function fallbackLocal() { document.getElementById('backend-status').innerText = 'LOCAL MATH ENGINE'; document.getElementById('backend-status').className = 'text-yellow-500 font-bold'; recalculateLocalEngine(); }
         function sendWSUpdate() { if (ws && ws.readyState === WebSocket.OPEN) { ws.send(JSON.stringify({ sources: state.sources, physics: state.physics })); } else { recalculateLocalEngine(); } }
 
         function applyServerResponse(res) {
@@ -316,7 +524,6 @@
             updateUI();
         }
 
-        // RENDER CONFLICT MATRIX TABLE
         function renderConflictMatrix() {
             const matrixBody = document.getElementById('conflict-matrix-body');
             if (!matrixBody) return;
@@ -365,29 +572,30 @@
         function updateUI() {
             const c = state.calculated;
             document.getElementById('ov-rel').innerText = c.reliability; document.getElementById('ov-con').innerText = c.consistency; document.getElementById('ov-conf').innerText = c.confidence; document.getElementById('ov-phys').innerText = c.physicsScore; document.getElementById('ov-trust-score').innerText = c.trustScore;
-            document.getElementById('c-score').innerText = c.consistency; document.getElementById('c-conflict').innerText = c.largestConflict;
+            document.getElementById('c-score').innerText = c.consistency; document.getElementById('c-conflict').innerText = c.largestConflict + '%';
             document.getElementById('conf-mean').innerText = c.meanP.toFixed(2); document.getElementById('conf-std').innerText = c.stdDev.toFixed(3); document.getElementById('conf-calibrated').innerText = c.confidence;
             document.getElementById('dec-score-num').innerText = c.trustScore; document.getElementById('dec-rec-title').innerText = `Trust score: ${c.trustScore}/100`;
 
             if (overviewChart) { overviewChart.data.datasets[0].data = [c.trustScore, 100 - c.trustScore]; overviewChart.update(); }
             renderConflictMatrix();
+            lucide.createIcons();
         }
 
-        // TAB SWITCH NAVIGATION
         function showTab(tabName) {
             const tabs = ['overview', 'ingestion', 'consistency', 'confidence', 'physics', 'decision', 'map', 'search', 'copilot'];
             tabs.forEach(t => {
                 document.getElementById('tab-' + t).classList.add('hidden');
                 const btn = document.getElementById('nav-' + t);
-                if (btn) btn.className = "w-full text-left px-3 py-2 rounded text-gray-400 hover:text-white hover:bg-gray-800 transition";
+                if (btn) btn.className = "w-full text-left px-3 py-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800/60 transition flex items-center gap-2.5";
             });
 
             document.getElementById('tab-' + tabName).classList.remove('hidden');
             const activeBtn = document.getElementById('nav-' + tabName);
-            if (activeBtn) activeBtn.className = "w-full text-left px-3 py-2 rounded bg-gray-800 text-green-400 font-semibold transition";
+            if (activeBtn) activeBtn.className = "w-full text-left px-3 py-2.5 rounded-lg bg-gray-800 text-green-400 font-semibold transition flex items-center gap-2.5";
 
             if (tabName === 'map') init3DDeckMap();
             if (tabName === 'search') { setTimeout(() => calculateRoute(), 200); }
+            lucide.createIcons();
         }
 
         function init3DDeckMap() {
@@ -402,7 +610,6 @@
             deckInited = true;
         }
 
-        // MODULE 08: DYNAMIC MULTI-SCENARIO ROUTING MAP
         function calculateRoute() {
             const scenario = document.getElementById('scenario-selector').value;
             const mapContainer = document.getElementById('route-map');
@@ -413,10 +620,8 @@
                 L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19 }).addTo(routeMapInstance);
             } else { routeMapInstance.invalidateSize(); }
 
-            // Clear map
             routeMapInstance.eachLayer(layer => { if (layer instanceof L.Polyline || layer instanceof L.Marker) { routeMapInstance.removeLayer(layer); } });
 
-            // Icons
             const greenMarker = L.divIcon({ className: 'custom-div-icon', html: "<div style='background-color:#22c55e;width:12px;height:12px;border-radius:50%;border:2px solid #ffffff;'></div>", iconSize: [12, 12] });
             const redMarker = L.divIcon({ className: 'custom-div-icon', html: "<div style='background-color:#ef4444;width:14px;height:14px;border-radius:50%;border:2px solid #ffffff;'></div>", iconSize: [14, 14] });
 
@@ -432,7 +637,6 @@
                 uiDist = "362.7 km"; uiDur = "4.8 hrs"; uiTrust = "88 / 100";
                 uiDesc = "Optimized for safety score (88/100) using Sentinel SAR landslide risk & weather telemetry.";
                 uiSafeDesc = "Safest Path (Avoids Ghats)"; uiRiskDesc = "High Risk (Landslide)";
-
             } else if (scenario === 'flood') {
                 startPoint = [12.2958, 76.6394]; endPoint = [13.0827, 80.2707]; hazardPoint = [12.9100, 79.9000];
                 startName = "Mysuru"; endName = "Chennai";
@@ -442,7 +646,6 @@
                 uiDist = "485.2 km"; uiDur = "8.1 hrs"; uiTrust = "92 / 100";
                 uiDesc = "Rerouting north to avoid severe Chennai suburban flooding based on Ground Sensor data.";
                 uiSafeDesc = "Verified Dry Route"; uiRiskDesc = "Flooded Highway";
-
             } else if (scenario === 'cyclone') {
                 startPoint = [9.9312, 76.2673]; endPoint = [8.5241, 76.9366]; hazardPoint = [9.1500, 76.4500];
                 startName = "Kochi"; endName = "Trivandrum";
@@ -454,18 +657,15 @@
                 uiSafeDesc = "Inland Safe Route"; uiRiskDesc = "Coastal Danger Zone";
             }
 
-            // Draw Lines
             L.polyline(safeCoords, { color: '#22c55e', weight: 5, opacity: 0.9 }).addTo(routeMapInstance).bindPopup(`<b>GeoTrustX Recommended</b><br>Trust Score: ${uiTrust}`);
             L.polyline(riskCoords, { color: '#ef4444', weight: 4, opacity: 0.7, dashArray: '6, 6' }).addTo(routeMapInstance).bindPopup("<b>Legacy Route</b><br>High Risk Flagged");
 
-            // Draw Markers
             L.marker(startPoint, {icon: greenMarker}).addTo(routeMapInstance).bindPopup(`<b>START:</b> ${startName}`).openPopup();
             L.marker(endPoint, {icon: greenMarker}).addTo(routeMapInstance).bindPopup(`<b>DESTINATION:</b> ${endName}`);
             L.marker(hazardPoint, {icon: redMarker}).addTo(routeMapInstance).bindPopup(hazardMsg);
 
             routeMapInstance.fitBounds(L.polyline(safeCoords).getBounds(), { padding: [30, 30] });
 
-            // Update DOM Elements
             document.getElementById('route-dist').innerText = uiDist;
             document.getElementById('route-dur').innerText = uiDur;
             document.getElementById('route-trust').innerText = uiTrust;
@@ -474,10 +674,9 @@
             document.getElementById('risk-desc').innerText = uiRiskDesc;
         }
 
-        // INGESTION & COPILOT LOGIC (Kept exactly as before)
         function renderIngestionControls() {
             const container = document.getElementById('sources-container'); container.innerHTML = '';
-            Object.keys(state.sources).forEach(src => { const s = state.sources[src]; container.innerHTML += `<div class="space-y-3 border-b border-gray-800 pb-4 last:border-0 last:pb-0 font-mono text-xs"><div class="flex justify-between items-center"><span class="text-sm font-bold text-white flex items-center gap-2"><span class="w-2 h-2 bg-green-400 rounded-full"></span>${src}</span></div><div class="grid grid-cols-2 gap-6"><div><div class="flex justify-between text-gray-500 mb-1"><span>Quality</span><span>${s.quality}</span></div><input type="range" min="0" max="100" value="${s.quality}" class="w-full accent-green-400" oninput="updateSource('${src}', 'quality', this.value)"></div><div><div class="flex justify-between text-gray-500 mb-1"><span>Noise Level</span><span>${s.noise_level}</span></div><input type="range" min="0" max="100" value="${s.noise_level}" class="w-full accent-green-400" oninput="updateSource('${src}', 'noise_level', this.value)"></div></div></div>`; });
+            Object.keys(state.sources).forEach(src => { const s = state.sources[src]; container.innerHTML += `<div class="space-y-3 border-b border-gray-800/80 pb-4 last:border-0 last:pb-0 font-mono text-xs"><div class="flex justify-between items-center"><span class="text-sm font-bold text-white flex items-center gap-2"><span class="w-2 h-2 bg-green-400 rounded-full"></span>${src}</span></div><div class="grid grid-cols-2 gap-6"><div><div class="flex justify-between text-gray-500 mb-1"><span>Quality</span><span>${s.quality}</span></div><input type="range" min="0" max="100" value="${s.quality}" class="w-full accent-green-400" oninput="updateSource('${src}', 'quality', this.value)"></div><div><div class="flex justify-between text-gray-500 mb-1"><span>Noise Level</span><span>${s.noise_level}</span></div><input type="range" min="0" max="100" value="${s.noise_level}" class="w-full accent-green-400" oninput="updateSource('${src}', 'noise_level', this.value)"></div></div></div>`; });
             const probContainer = document.getElementById('prob-sliders-container'); probContainer.innerHTML = '';
             Object.keys(state.sources).forEach(src => { const p = state.sources[src].pEvent; probContainer.innerHTML += `<div class="space-y-1"><div class="flex justify-between text-gray-400"><span>${src} &rarr; P(event)</span><span class="text-white">${p.toFixed(2)}</span></div><input type="range" min="0" max="1" step="0.01" value="${p}" class="w-full accent-green-400" oninput="updateSource('${src}', 'pEvent', this.value)"></div>`; });
         }
@@ -488,7 +687,7 @@
         function handleCopilotCustom() { const input = document.getElementById('copilot-input'); const txt = input.value.trim(); if (!txt) return; appendCopilotMessage(txt, `Session state summary: Trust Score = ${state.calculated.trustScore}/100 across 4 spatial sensors.`); input.value = ""; }
         function appendCopilotMessage(userText, botReply) { const box = document.getElementById('copilot-chat-box'); box.innerHTML += `<div class="flex flex-col items-end"><div class="bg-green-500/10 border border-green-500/30 text-green-400 p-2.5 rounded-lg max-w-md font-mono">${userText}</div></div><div class="flex flex-col items-start"><div class="bg-gray-950 border border-gray-800 text-gray-200 p-3 rounded-lg max-w-lg font-mono leading-relaxed">${botReply}</div></div>`; box.scrollTop = box.scrollHeight; }
         
-        window.onload = function() { initCharts(); renderIngestionControls(); initWebSocket(); };
+        window.onload = function() { initCharts(); renderIngestionControls(); initWebSocket(); lucide.createIcons(); };
     </script>
 </body>
 </html>
