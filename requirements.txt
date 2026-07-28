@@ -4,3 +4,4 @@ uvicorn
 websockets
 numpy
 pandas
+folium
